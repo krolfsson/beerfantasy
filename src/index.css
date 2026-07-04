@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #080c14;
+  --color-panel: #f3f0ea;
+  --color-panel-deep: #ebe6dd;
+  --color-cream: #faf8f4;
+  --color-white: #ffffff;
+  --color-beer: #ffae00;
+  --color-beer-dark: #d49200;
+  --color-beer-light: #fff4d6;
+  --color-gold-text: #c27800;
+  --color-ink: #141820;
+  --color-muted: #7a8294;
+  --color-bronze: #c9956a;
+  --color-silver: #b8c4d4;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --shadow-panel: 0 2px 16px rgba(20, 24, 32, 0.06), 0 0 0 1px rgba(20, 24, 32, 0.05);
+  --shadow-row: 0 1px 2px rgba(20, 24, 32, 0.04), 0 2px 8px rgba(20, 24, 32, 0.05);
+  --shadow-leader: 0 2px 12px rgba(255, 174, 0, 0.18), 0 0 0 1px rgba(255, 174, 0, 0.2);
+  --shadow-button: 0 2px 8px rgba(255, 174, 0, 0.4), 0 4px 16px rgba(255, 174, 0, 0.2);
+  --shadow-sheet: 0 -8px 40px rgba(20, 24, 32, 0.12);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--color-white);
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-sans);
+  background: var(--color-white);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-bg {
+  position: relative;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-white);
+}
+
+.table-panel {
+  background: linear-gradient(165deg, var(--color-cream) 0%, var(--color-panel) 100%);
+  border: 1px solid rgba(20, 24, 32, 0.06);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-panel);
+  min-height: 0;
+}
+
+.list-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+
+.card {
+  border: 1px solid rgba(20, 24, 32, 0.06);
+  background: #ffffff;
+  box-shadow: var(--shadow-row);
+}
+
+.card-leader {
+  border: 1px solid rgba(255, 174, 0, 0.28);
+  background: linear-gradient(135deg, #ffffff 0%, #fffbf0 100%);
+  box-shadow: var(--shadow-leader);
+}
+
+.rank-gold {
+  background: linear-gradient(145deg, #ffd24d 0%, #ffae00 50%, #e89a00 100%);
+  box-shadow: var(--shadow-button);
+}
+
+.rank-silver {
+  background: linear-gradient(145deg, #f0f2f5 0%, #d8dfe8 50%, #b8c4d4 100%);
+}
+
+.rank-bronze {
+  background: linear-gradient(145deg, #e8c9a8 0%, #c9956a 50%, #a67540 100%);
+}
+
+.rank-default {
+  background: linear-gradient(145deg, #f0f2f5 0%, #e8eaef 100%);
+}
+
+.btn-plus {
+  background: linear-gradient(145deg, #ffc233 0%, #ffae00 50%, #e89a00 100%);
+  box-shadow: var(--shadow-button);
+}
+
+.btn-minus {
+  background: var(--color-panel-deep);
+  border: 1px solid rgba(20, 24, 32, 0.08);
+}
+
+.btn-add-panel {
+  border: 1px dashed rgba(212, 146, 0, 0.35);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-plus {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pulse-plus {
+  animation: pulse-plus 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sheet-enter {
+  animation: sheet-up 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.backdrop-enter {
+  animation: fade-in 0.24s ease-out;
+}
