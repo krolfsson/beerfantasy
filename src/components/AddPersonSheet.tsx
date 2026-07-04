@@ -4,7 +4,7 @@ import { BottomSheet } from './BottomSheet'
 type AddPersonSheetProps = {
   open: boolean
   onClose: () => void
-  onAdd: (name: string) => boolean
+  onAdd: (name: string) => Promise<boolean> | boolean
 }
 
 export function AddPersonSheet({ open, onClose, onAdd }: AddPersonSheetProps) {
@@ -15,9 +15,9 @@ export function AddPersonSheet({ open, onClose, onAdd }: AddPersonSheetProps) {
     onClose()
   }
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (onAdd(name)) {
+    if (await onAdd(name)) {
       handleClose()
     }
   }

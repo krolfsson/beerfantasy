@@ -8,7 +8,8 @@ import type { Person } from './types'
 import { usePeople } from './usePeople'
 
 export default function App() {
-  const { people, totalCount, increment, decrement, addPerson, deletePerson } = usePeople()
+  const { people, totalCount, loading, error, increment, decrement, addPerson, deletePerson } =
+    usePeople()
   const [addOpen, setAddOpen] = useState(false)
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null)
 
@@ -33,23 +34,33 @@ export default function App() {
           <LeagueTotal totalCount={totalCount} />
         </div>
 
+        {error && (
+          <p className="mb-2 shrink-0 rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-600">
+            {error}
+          </p>
+        )}
+
         <div className="table-panel flex min-h-0 flex-1 flex-col p-3.5">
           <div className="list-scroll flex-1">
-            <LayoutGroup>
-              <motion.ul layout className="space-y-2">
-                {people.map((person, index) => (
-                  <motion.li key={person.id} layout>
-                    <PersonRow
-                      person={person}
-                      rank={index + 1}
-                      onSelect={setSelectedPerson}
-                      onIncrement={increment}
-                      onDecrement={decrement}
-                    />
-                  </motion.li>
-                ))}
-              </motion.ul>
-            </LayoutGroup>
+            {loading ? (
+              <p className="py-8 text-center text-sm text-muted">Laddar spelare...</p>
+            ) : (
+              <LayoutGroup>
+                <motion.ul layout className="space-y-2">
+                  {people.map((person, index) => (
+                    <motion.li key={person.id} layout>
+                      <PersonRow
+                        person={person}
+                        rank={index + 1}
+                        onSelect={setSelectedPerson}
+                        onIncrement={increment}
+                        onDecrement={decrement}
+                      />
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </LayoutGroup>
+            )}
           </div>
 
           <button

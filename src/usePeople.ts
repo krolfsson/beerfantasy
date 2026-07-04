@@ -1,85 +1,127 @@
 import { useCallback, useEffect, useState } from 'react'
+import { supabase, type PlayerRow } from './lib/supabase'
 import type { Person } from './types'
-
-const STORAGE_KEY = 'olympics-2026-people'
-
-const SEED_DATA: Person[] = [
-  { id: '1', name: 'Kristoffer', count: 128 },
-  { id: '2', name: 'Louise', count: 113 },
-  { id: '3', name: 'Peter', count: 97 },
-  { id: '4', name: 'Niklas', count: 81 },
-  { id: '5', name: 'Filip', count: 74 },
-]
-
-function loadPeople(): Person[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) {
-      return JSON.parse(stored) as Person[]
-    }
-  } catch {
-    // fall through to seed data
-  }
-  return SEED_DATA
-}
 
 function sortPeople(people: Person[]): Person[] {
   return [...people].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'sv'))
 }
 
+function mapRow(row: PlayerRow): Person {
+  return { id: row.id, name: row.name, count: row.count }
+}
+
+async function fetchPlayers(): Promise<Person[]> {
+  const { data, error } = await supabase.from('players').select('id,name,count')
+  if (error) throw error
+  return sortPeople((data ?? []).map(mapRow))
+}
+
 export function usePeople() {
-  const [people, setPeople] = useState<Person[]>(() => sortPeople(loadPeople()))
+  const [people, setPeople] = useState<Person[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await fetchPlayers()
+      setPeople(next)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Kunde inte ladda spelare')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(people))
-  }, [people])
+    void refresh()
 
-  const sortedPeople = sortPeople(people)
+    const channel = supabase
+      .channel('players-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'players' },
+        () => {
+          void refresh()
+        },
+      )
+      .subscribe()
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [refresh])
 
   const totalCount = people.reduce((sum, person) => sum + person.count, 0)
 
-  const increment = useCallback((id: string) => {
-    setPeople((prev) =>
-      sortPeople(
-        prev.map((person) =>
-          person.id === id ? { ...person, count: person.count + 1 } : person,
-        ),
-      ),
-    )
-  }, [])
+  const increment = useCallback(
+    async (id: string) => {
+      const { error: rpcError } = await supabase.rpc('adjust_player_count', {
+        player_id: id,
+        delta: 1,
+      })
+      if (rpcError) {
+        setError(rpcError.message)
+        return
+      }
+      await refresh()
+    },
+    [refresh],
+  )
 
-  const decrement = useCallback((id: string) => {
-    setPeople((prev) =>
-      sortPeople(
-        prev.map((person) =>
-          person.id === id
-            ? { ...person, count: Math.max(0, person.count - 1) }
-            : person,
-        ),
-      ),
-    )
-  }, [])
+  const decrement = useCallback(
+    async (id: string) => {
+      const { error: rpcError } = await supabase.rpc('adjust_player_count', {
+        player_id: id,
+        delta: -1,
+      })
+      if (rpcError) {
+        setError(rpcError.message)
+        return
+      }
+      await refresh()
+    },
+    [refresh],
+  )
 
-  const addPerson = useCallback((name: string) => {
-    const trimmed = name.trim()
-    if (!trimmed) return false
+  const addPerson = useCallback(
+    async (name: string) => {
+      const trimmed = name.trim()
+      if (!trimmed) return false
 
-    setPeople((prev) =>
-      sortPeople([
-        ...prev,
-        { id: crypto.randomUUID(), name: trimmed, count: 0 },
-      ]),
-    )
-    return true
-  }, [])
+      const { error: insertError } = await supabase.from('players').insert({
+        name: trimmed,
+        count: 0,
+      })
 
-  const deletePerson = useCallback((id: string) => {
-    setPeople((prev) => prev.filter((person) => person.id !== id))
-  }, [])
+      if (insertError) {
+        setError(insertError.message)
+        return false
+      }
+
+      await refresh()
+      return true
+    },
+    [refresh],
+  )
+
+  const deletePerson = useCallback(
+    async (id: string) => {
+      const { error: deleteError } = await supabase.from('players').delete().eq('id', id)
+      if (deleteError) {
+        setError(deleteError.message)
+        return
+      }
+      await refresh()
+    },
+    [refresh],
+  )
 
   return {
-    people: sortedPeople,
+    people: sortPeople(people),
     totalCount,
+    loading,
+    error,
     increment,
     decrement,
     addPerson,
