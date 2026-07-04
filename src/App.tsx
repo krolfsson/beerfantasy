@@ -19,16 +19,19 @@ export default function App() {
   return (
     <div className="app-bg mx-auto flex w-full max-w-[430px] flex-col overflow-hidden bg-white">
       <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden bg-white px-4 pb-4 pt-[max(0.35rem,env(safe-area-inset-top))]">
-        <header className="mb-3 flex shrink-0 flex-col items-center bg-white">
+        <header className="flex shrink-0 flex-col items-center bg-white">
           <img
             src="/logo.jpg"
             alt="Beer Fantasy 2026"
-            width={236}
-            height={236}
-            className="h-[6.5cm] w-[6.5cm] bg-white object-contain"
+            width={189}
+            height={189}
+            className="h-[5.2cm] w-[5.2cm] bg-white object-contain"
           />
-          <LeagueTotal totalCount={totalCount} />
         </header>
+
+        <div className="mb-2 mt-1 flex shrink-0 justify-center">
+          <LeagueTotal totalCount={totalCount} />
+        </div>
 
         <div className="table-panel flex min-h-0 flex-1 flex-col p-3.5">
           <div className="list-scroll flex-1">
